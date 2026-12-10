@@ -55,6 +55,7 @@ export async function createCategory(formData: FormData) {
   });
 
   revalidatePath("/dashboard/categories");
+  revalidatePath("/dashboard/products/new");
 }
 
 export async function deleteCategory(id: string) {
@@ -65,4 +66,5 @@ export async function deleteCategory(id: string) {
   });
 
   revalidatePath("/dashboard/categories");
+  revalidatePath("/dashboard/products/new");
 }
