@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Product, Variant } from "@/types/product";
+import { formatPrice } from "@/lib/formatCurrency";
 
 import MagneticButton from "@/components/ui/MagneticButton";
 import ProductGallery from "@/components/product/ProductGallery";
@@ -42,7 +43,7 @@ export default function ProductDetail({ product }: { product: Product }) {
         )}
 
         <p className="text-2xl font-semibold mt-4 text-foreground">
-          ${product.price}
+          {formatPrice(product.price)}
         </p>
 
         {selectedVariant && (

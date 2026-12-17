@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { formatPrice } from "@/lib/formatCurrency";
 
 export default function ProductsTable({ products }: { products: Product[] }) {
   return (
@@ -39,7 +40,7 @@ export default function ProductsTable({ products }: { products: Product[] }) {
               <tr key={product.id} className="border-b border-border">
                 <td className="p-4">{product.name}</td>
 
-                <td className="p-4">${product.price}</td>
+                <td className="p-4">{formatPrice(product.price)}</td>
 
                 <td className="p-4">{totalStock}</td>
 

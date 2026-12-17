@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Product } from "@/types/product";
+import { formatPrice } from "@/lib/formatCurrency";
 
 export default function ProductCard({ product }: { product: Product }) {
   return (
@@ -64,7 +65,7 @@ export default function ProductCard({ product }: { product: Product }) {
             <p className="text-xs text-muted">{product.subtitle}</p>
           )}
           <p className="text-sm font-semibold text-foreground">
-            ${product.price}
+            {formatPrice(product.price)}
           </p>
         </div>
       </motion.div>
