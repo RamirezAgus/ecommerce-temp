@@ -1,21 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
 export default function AuthButtons() {
   const { data: session, isPending } = authClient.useSession();
-  const router = useRouter();
 
   if (isPending) return null;
 
   if (session) {
+    const isAdmin = session.user.role === "admin";
+
     return (
       <>
-        <Link href="/dashboard" className="text-sm hover:opacity-70 transition">
-          Dashboard
-        </Link>
+        {isAdmin ? (
+          <Link
+            href="/dashboard"
+            className="text-sm hover:opacity-70 transition"
+          >
+            Panel admin
+          </Link>
+        ) : (
+          <Link href="/cuenta" className="text-sm hover:opacity-70 transition">
+            Mi cuenta
+          </Link>
+        )}
+
         <button
           onClick={async () => {
             await authClient.signOut();
@@ -23,15 +33,15 @@ export default function AuthButtons() {
           }}
           className="text-sm hover:opacity-70 transition"
         >
-          Logout
+          Cerrar sesión
         </button>
       </>
     );
   }
 
   return (
-    <Link href="/sign-in" className="text-sm hover:opacity-70 transition">
-      Login
+    <Link href="/cuenta/login" className="text-sm hover:opacity-70 transition">
+      Iniciar sesión
     </Link>
   );
 }

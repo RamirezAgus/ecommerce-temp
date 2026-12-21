@@ -6,6 +6,7 @@ import { authClient } from "@/lib/auth-client";
 
 export default function SignInPage() {
   const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -14,13 +15,44 @@ export default function SignInPage() {
   const handleSubmit = async () => {
     setLoading(true);
     setError("");
-    const { error } = await authClient.signIn.email({ email, password });
-    if (error) {
-      setError("Email o contraseña incorrectos");
+
+    try {
+      const { error: authError } = await authClient.signIn.email({
+        email: email.trim(),
+        password,
+      });
+
+      if (authError) {
+        setError("Email o contraseña incorrectos");
+        setLoading(false);
+        return;
+      }
+
+      const { data: session } = await authClient.getSession();
+
+      if (session?.user.role === "admin") {
+        router.replace("/dashboard");
+        router.refresh();
+        return;
+      }
+
+      if (session?.user.role === "customer") {
+        setError(
+          "Esta cuenta no tiene permisos administrativos. Ingresá desde el acceso de clientes.",
+        );
+        setLoading(false);
+        return;
+      }
+
+      setError(
+        "No se pudo identificar el rol de usuario. Revisá la configuración de Better Auth.",
+      );
+
       setLoading(false);
-      return;
+    } catch {
+      setError("Ocurrió un error inesperado. Intentá nuevamente.");
+      setLoading(false);
     }
-    router.push("/dashboard");
   };
 
   return (
@@ -69,6 +101,7 @@ export default function SignInPage() {
                 <circle cx="0" cy="30" r="1.5" fill="white" />
                 <circle cx="30" cy="30" r="1.5" fill="white" />
               </pattern>
+
               <pattern
                 id="diamond"
                 x="0"
@@ -85,6 +118,7 @@ export default function SignInPage() {
                 />
               </pattern>
             </defs>
+
             <rect width="100%" height="100%" fill="url(#weave)" />
             <rect
               width="100%"
@@ -107,7 +141,9 @@ export default function SignInPage() {
               <br />
               <em>Tramas</em>
             </h1>
+
             <div className="w-9 h-px bg-white/40 mx-auto my-4" />
+
             <p
               className="text-white/85 font-light italic leading-relaxed text-sm"
               style={{ fontFamily: "Georgia, serif" }}
@@ -131,6 +167,7 @@ export default function SignInPage() {
           >
             Bienvenida
           </h2>
+
           <p
             className="text-xs uppercase tracking-widest text-stone-400 mb-8"
             style={{ letterSpacing: "0.2em" }}
@@ -146,6 +183,7 @@ export default function SignInPage() {
               >
                 Correo electrónico
               </label>
+
               <input
                 type="email"
                 value={email}
@@ -166,6 +204,7 @@ export default function SignInPage() {
               >
                 Contraseña
               </label>
+
               <input
                 id="password-input"
                 type="password"
@@ -185,7 +224,10 @@ export default function SignInPage() {
               onClick={handleSubmit}
               disabled={loading}
               className="w-full py-3 rounded-lg text-white text-xs uppercase tracking-widest transition-all disabled:opacity-60"
-              style={{ background: "#c8a882", letterSpacing: "0.22em" }}
+              style={{
+                background: "#c8a882",
+                letterSpacing: "0.22em",
+              }}
             >
               {loading ? "Ingresando..." : "Ingresar"}
             </button>
