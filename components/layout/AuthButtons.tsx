@@ -1,12 +1,27 @@
 "use client";
 
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import { authClient } from "@/lib/auth-client";
 
+const emptySubscribe = () => () => {};
+
+function useHydrated() {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+}
+
 export default function AuthButtons() {
+  const hydrated = useHydrated();
   const { data: session, isPending } = authClient.useSession();
 
-  if (isPending) return null;
+  // El servidor y el primer render del navegador muestran lo mismo.
+  if (!hydrated || isPending) {
+    return <div className="w-[90px] h-5" aria-hidden="true" />;
+  }
 
   if (session) {
     const isAdmin = session.user.role === "admin";

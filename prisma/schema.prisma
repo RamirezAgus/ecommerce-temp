@@ -28,15 +28,20 @@ model Category {
 }
 
 model Order {
-  id        String   @id @default(cuid())
-  userId    String?
-  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  email     String?
-  total     Float
-  status    String   @default("pending")
-  paymentId String?
-  items     Json
-  createdAt DateTime @default(now())
+  id             String   @id @default(cuid())
+  userId         String?
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email          String?
+  total          Float
+  status         String   @default("pending")
+  paymentId      String?
+  items          Json
+
+  deliveryMethod String   @default("shipping")
+  zipCode        String?
+  shippingCost   Float    @default(0)
+
+  createdAt      DateTime @default(now())
 
   @@index([userId])
 }
