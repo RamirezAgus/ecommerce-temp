@@ -142,13 +142,13 @@ export default function CustomerLoginPage() {
           </p>
         </div>
 
-        <div className="mt-6 pt-5 border-t border-stone-100 text-center">
-          <p className="text-xs text-stone-400">
-            ¿Sos administrador?{" "}
-            <Link href="/sign-in" className="text-[#b18c65] hover:underline">
-              Acceder al panel administrativo
-            </Link>
-          </p>
+        <div className="mt-6 text-center">
+          <Link
+            href="/sign-in"
+            className="text-xs text-stone-400 hover:text-[#b18c65] transition-colors"
+          >
+            ¿Sos administrador? Acceder al panel administrativo
+          </Link>
         </div>
 
         <div className="mt-6 text-center">

@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
+import { headers } from "next/headers";
 import { mercadopago } from "@/lib/mercadopago";
 import { Preference } from "mercadopago";
 import { prisma } from "@/lib/prisma";
+import { auth } from "@/lib/auth";
 import { Variant } from "@/types/product";
 import { ratelimit } from "@/lib/ratelimit";
 import {
@@ -22,8 +24,12 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL!;
 
 export async function POST(req: Request) {
   try {
-    const forwardedFor = req.headers.get("x-forwarded-for");
+    // Identificar al usuario autenticado desde el servidor.
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
 
+    const forwardedFor = req.headers.get("x-forwarded-for");
     const ip = forwardedFor?.split(",")[0] ?? "anonymous";
 
     const { success } = await ratelimit.limit(ip);
@@ -32,8 +38,28 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Too many requests" }, { status: 429 });
     }
 
-    const body: { items: CartItem[]; email: string; zipCode: string } =
-      await req.json();
+    const body: {
+      items: CartItem[];
+      email: string;
+      zipCode: string;
+    } = await req.json();
+
+    if (
+      !Array.isArray(body.items) ||
+      body.items.length === 0 ||
+      !body.zipCode
+    ) {
+      return NextResponse.json(
+        { error: "Invalid checkout data" },
+        { status: 400 },
+      );
+    }
+
+    const customerEmail = session?.user.email ?? body.email;
+
+    if (!customerEmail) {
+      return NextResponse.json({ error: "Email is required" }, { status: 400 });
+    }
 
     const shippingCost = getShippingCost(body.zipCode);
     const shippingZone = getShippingZone(body.zipCode);
@@ -83,10 +109,13 @@ export async function POST(req: Request) {
         0,
       ) + shippingCost;
 
+    // Asociar el pedido al usuario autenticado.
+    // Para invitados, userId queda en null.
     const order = await prisma.order.create({
       data: {
+        userId: session?.user.id ?? null,
         total,
-        email: body.email,
+        email: customerEmail,
         items: validatedItems.map((item) => ({
           id: item.id,
           name: item.name,
@@ -120,7 +149,7 @@ export async function POST(req: Request) {
           },
         ],
         payer: {
-          email: body.email,
+          email: customerEmail,
         },
         notification_url: `${siteUrl}/api/webhooks/mercadopago`,
         back_urls: {
@@ -138,6 +167,7 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error(error);
+
     return NextResponse.json(
       { error: "Error creating checkout" },
       { status: 500 },
